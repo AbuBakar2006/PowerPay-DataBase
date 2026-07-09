@@ -32,6 +32,29 @@ body {
     /* Removed individual glass style */
 }
 
+/* Social Links */
+.social-links {
+    margin-left: auto;
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+}
+
+.social-link {
+    color: #94a3b8;
+    font-size: 1.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.social-link:hover {
+    color: white;
+    transform: translateY(-2px) scale(1.1);
+}
+
 .landing-hero {
     min-height: 100vh;
     display: flex;
