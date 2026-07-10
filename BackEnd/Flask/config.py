@@ -1,4 +1,8 @@
 import os
+from dotenv import load_dotenv
+
+# Load .env file for local development
+load_dotenv()
 
 db_config = {
     "host": os.environ.get("DB_HOST", "localhost"),
