@@ -12,8 +12,6 @@ db_config = {
     "port": int(os.environ.get("DB_PORT", 3306))
 }
 
-# TiDB Serverless and other cloud MySQL hosts require SSL.
-# Render (Ubuntu) provides system CA certificates at this path.
 if os.environ.get("DB_HOST"):
     db_config["ssl_ca"] = os.environ.get("DB_SSL_CA", "/etc/ssl/certs/ca-certificates.crt")
 
