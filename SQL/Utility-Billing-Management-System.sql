@@ -450,14 +450,3 @@ JOIN
 JOIN 
     BILL B ON A.AccountID = B.AccountID;
 
-CREATE PROCEDURE GetCustomerTotalUsage(IN cust_id VARCHAR(20))
-SELECT 
-    SUM(B.UnitsConsumed) AS TotalUnits
-FROM 
-    CUSTOMER C
-JOIN 
-    ACCOUNT A ON C.CustomerID = A.CustomerID
-JOIN 
-    BILL B ON A.AccountID = B.AccountID
-WHERE 
-    C.CustomerID = cust_id;
