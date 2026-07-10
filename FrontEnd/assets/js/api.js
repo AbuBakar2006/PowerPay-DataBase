@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://powerpay-database.onrender.com';
+const API_BASE_URL = 'https://powerpay-database.onrender.com/api';
 
 const API = {
     // --- AUTH ---
