@@ -34,12 +34,29 @@ class CustomJSONProvider(DefaultJSONProvider):
             return float(obj)
         return super().default(obj)
 
-app.json = CustomJSONProvider(app) 
+app.json = CustomJSONProvider(app)
+
+from mysql.connector import pooling
+
+# Initialize a Connection Pool for latency optimization (especially important for Render to TiDB Cloud connections)
+db_pool = None
+try:
+    db_pool = pooling.MySQLConnectionPool(
+        pool_name="powerpay_pool",
+        pool_size=5,
+        pool_reset_mode='session',
+        **db_config
+    )
+    print("Database Connection Pool initialized successfully.")
+except Exception as e:
+    print(f"Failed to initialize Database Connection Pool: {e}")
 
 def get_db_connection():
     try:
-        conn = mysql.connector.connect(**db_config)
-        return conn
+        if db_pool:
+            return db_pool.get_connection()
+        # Fallback to direct connection if pool fails
+        return mysql.connector.connect(**db_config)
     except mysql.connector.Error as err:
         print(f"Error connecting to DB: {err}")
         return None
@@ -185,16 +202,18 @@ def get_customer_details(customer_id):
         
     cursor = conn.cursor(dictionary=True)
     
+    # 0. Get Customer Profile details (FirstName, LastName, etc.)
+    cursor.execute("SELECT * FROM CUSTOMER WHERE CustomerID = %s", (customer_id,))
+    customer = cursor.fetchone()
+    
     # 1. Get Accounts
     cursor.execute("SELECT * FROM ACCOUNT WHERE CustomerID = %s", (customer_id,))
     accounts = cursor.fetchall()
     
-    # 2. Get Meters (linked via AccountID or just by CustomerID if schema allows, but METER usually has AccountID)
-    # Let's fetch all meters for these accounts
+    # 2. Get Meters linked to these accounts
     meters = []
     if accounts:
         account_ids = [a['AccountID'] for a in accounts]
-        # Format list for SQL IN clause
         format_strings = ','.join(['%s'] * len(account_ids))
         cursor.execute(f"SELECT * FROM METER WHERE AccountID IN ({format_strings})", tuple(account_ids))
         meters = cursor.fetchall()
@@ -203,6 +222,7 @@ def get_customer_details(customer_id):
     conn.close()
     
     return jsonify({
+        "customer": customer,
         "accounts": accounts,
         "meters": meters
     })
